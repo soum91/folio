@@ -18,6 +18,16 @@
       "category": "utilities",
       "versions": [
         {
+          "version": "1.0.10",
+          "buildVersion": "10",
+          "date": "2026-12-21",
+          "localizedDescription": "Folio now embeds the requested App Group in both the host and Safari extension signatures before re-signing. The release workflow verifies both signatures inside the packaged IPA. Safari sharing shows whether the installed app can use its group and recognizes team-prefixed and team-suffixed Folio groups. Restoring a scoped Firefox account can now request a fresh Sync grant when needed. Failed authorization returns to the sign-in screen. This IPA still requires re-signing with appropriate provisioning profiles. Final FlareStore signing and live account restoration remain unverified.",
+          "downloadURL": "https://github.com/soum91/folio/releases/download/build-10/Folio-1.0.10.ipa",
+          "size": 25408897,
+          "minOSVersion": "16.1",
+          "sha256": "c4a2b62bdaabe6b774eac0c259d73dd00b1780cdbe882fb50d96b819b4f386a6"
+        },
+        {
           "version": "1.0.7",
           "buildVersion": "7",
           "date": "2026-12-21",
@@ -68,11 +78,11 @@
           "sha256": "36195761d04a6613d69d77e9ba08a1731d8ab634e46957c39d163e179cf0870a"
         }
       ],
-      "version": "1.0.7",
+      "version": "1.0.10",
       "versionDate": "2026-12-21",
-      "downloadURL": "https://github.com/soum91/folio/releases/download/build-7/Folio-1.0.7.ipa",
-      "size": 24762450,
-      "versionDescription": "Folio now initializes Mozilla Application Services before networking and account operations in both the host app and Safari extension. This addresses the startup failure observed before the login page opened. Mozilla sign-in now opens inside Folio immediately. The login view keeps persistent website data between launches and Folio restores its Mozilla account from the iOS Keychain. If Sync setup fails, Folio offers the Mozilla website and a separate retry for Sync authorization. Signing out or forgetting the saved session clears local account data and the in-app web session. A website login alone does not grant Firefox Sync. This independent integration has not been verified with a live user account."
+      "downloadURL": "https://github.com/soum91/folio/releases/download/build-10/Folio-1.0.10.ipa",
+      "size": 25408897,
+      "versionDescription": "Folio now embeds the requested App Group in both the host and Safari extension signatures before re-signing. The release workflow verifies both signatures inside the packaged IPA. Safari sharing shows whether the installed app can use its group and recognizes team-prefixed and team-suffixed Folio groups. Restoring a scoped Firefox account can now request a fresh Sync grant when needed. Failed authorization returns to the sign-in screen. This IPA still requires re-signing with appropriate provisioning profiles. Final FlareStore signing and live account restoration remain unverified."
     }
   ],
   "featuredApps": [
