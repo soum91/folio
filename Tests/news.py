@@ -1,5 +1,7 @@
 """Run with Python Playwright and a local Chromium browser."""
 from playwright.sync_api import sync_playwright
+import json
+assert "news.js" in json.loads(open("Safari/Web/manifest.json").read())["content_scripts"][0]["js"]
 import shutil
 with sync_playwright() as p:
     browser=p.chromium.launch(executable_path=shutil.which('google-chrome') or shutil.which('chromium'),args=['--no-sandbox'])
