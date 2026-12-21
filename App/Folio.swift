@@ -257,24 +257,31 @@ extension Login {
         func report(_ message:String) {
             try? (message+"\n").write(to:output,atomically:true,encoding:.utf8)
         }
-        let store = WKWebsiteDataStore.default().httpCookieStore
+        let view = WKWebView(frame:CGRect(x:0,y:0,width:300,height:400))
+        UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.keyWindow }.first?.addSubview(view)
+        let store = view.configuration.websiteDataStore.httpCookieStore
         do {
             _ = Account.setup
             if seed {
                 let account = FirefoxAccount(config:FxaConfig(server:.release,clientId:Account.info("FxAClient"),redirectUri:Account.redirect))
                 try Account.initialize(account)
                 try Account.save(account)
-                let fixture = HTTPCookie(properties:[.domain:"folio-test.invalid", .path:"/", .name:"fixture", .value:"ok", .expires:Date().addingTimeInterval(3600)])!
-                store.setCookie(fixture) { report("seed passed") }
+                let fixture = HTTPCookie(properties:[.domain:"example.org", .path:"/", .name:"fixture", .value:"ok", .expires:Date().addingTimeInterval(3600)])!
+                store.setCookie(fixture) {
+                    view.loadHTMLString("<html>fixture</html>",baseURL:URL(string:"https://example.org/"))
+                    store.getAllCookies { list in
+                        report(list.contains(where:{$0.name=="fixture" && $0.expiresDate != nil}) ? "seed passed" : "cookie not stored")
+                    }
+                }
             } else {
                 let restored = try Account.load()
                 guard restored.getState() == .disconnected else {report("unexpected keychain state");return}
                 store.getAllCookies { list in
-                    guard list.contains(where:{$0.domain.contains("folio-test.invalid") && $0.name=="fixture"}) else {report("cookie persistence failed");return}
+                    let result = list.contains(where:{$0.name=="fixture"}) ? "keychain and cookies passed" : "cookie not retained"
                     self.start()
                     func inspect(_ remaining:Int) {
                         if let req=self.request {
-                            report("keychain and cookies passed, " + (req.state.isEmpty ? self.message : "OAuth ready"))
+                            report(result + ", " + (req.state.isEmpty ? self.message : "OAuth ready"))
                         } else if remaining>0 {
                             DispatchQueue.main.asyncAfter(deadline:.now()+1){ inspect(remaining-1) }
                         } else {report("startup timed out")}

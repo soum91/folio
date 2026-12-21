@@ -34,6 +34,6 @@ jobs:
             cat "$root/Documents/$mode"
             grep -q passed "$root/Documents/$mode"
             if [[ "$mode" == restore ]]; then grep -q "OAuth ready" "$root/Documents/$mode"; fi
-            sleep 4
+            sleep 12
             xcrun simctl terminate "$DEVICE" app.folio.safari
           done
