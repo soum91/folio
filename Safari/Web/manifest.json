@@ -36,9 +36,11 @@
         "https://*/*"
       ],
       "js": [
+        "core.js",
         "cosmetic.js",
         "paper.js",
-        "page.js"
+        "page.js",
+        "news.js"
       ],
       "run_at": "document_end"
     }
@@ -50,4 +52,4 @@
     ],
     "persistent": false
   }
-}
+}\n

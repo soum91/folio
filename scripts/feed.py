@@ -17,12 +17,12 @@ def publish(ipa,build):
         assert extension['NSExtension']['NSExtensionPointIdentifier']=='com.apple.Safari.web-extension'
         assert json.loads(z.read(ext+'manifest.json'))['version']==version
         assert len(json.loads(z.read(ext+'ads.json')))>40000
-        for f in ['popup.js','popup.html','reader.js','background.js','paper.js','page.js','cosmetic.js','core.js']:
+        for f in ['popup.js','popup.html','reader.js','news.js','background.js','paper.js','page.js','cosmetic.js','core.js']:
             assert z.read(ext+f)
         assert z.testzip() is None
     path=Path('source.json')
     feed=json.loads(path.read_text())
-    feed["description"]="EasyList, Unpaywall and Archive.ph for Safari. Sign in through Folio to send and receive Firefox tabs. Safari Sync needs a shared App Group. Mozilla does not support this independent client."
+    feed["description"]="Automatic news reader with Archive.ph fallback, EasyList and Unpaywall for Safari. Sign in through Folio to send and receive Firefox tabs. Safari Sync needs a shared App Group. Mozilla does not support this independent client."
     history=feed['apps'][0]['versions'] if feed['apps'] else []
     if history and int(history[0]['buildVersion'])>=int(build): raise ValueError('Duplicate or older build')
     url=feed['website']+'/releases/download/build-'+build+'/'+ipa.name

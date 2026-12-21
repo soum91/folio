@@ -2,7 +2,7 @@ async function lookup(msg,sender) {
   const doi=normalizeDOI(msg.doi)
   if(!doi)return {error:'Enter a valid DOI.'}
   const {email,automatic}=await browser.storage.local.get(['email','automatic'])
-  if(sender.tab && (!automatic || sender.tab.incognito!==false || sender.frameId>0))return {}
+  if(sender.tab && ((!automatic && !msg.manual) || sender.tab.incognito!==false || sender.frameId>0))return {}
   if(!email)return {error:'Enter a contact email for Unpaywall.'}
   const url=new URL('https://api.unpaywall.org/v2/'+doi.split('/').map(encodeURIComponent).join('/'))
   url.searchParams.set('email',email)
@@ -15,5 +15,6 @@ async function lookup(msg,sender) {
   } catch {return {error:'Cannot reach Unpaywall. Check Safari website access.'}}
 }
 browser.runtime.onMessage.addListener((m,sender)=>{
+  if(m.op==='regularPage')return Promise.resolve(sender.tab?.incognito===false && !sender.frameId)
   if(m.op==='paper')return lookup(m,sender)
 })

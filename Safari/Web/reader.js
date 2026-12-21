@@ -30,3 +30,14 @@ field('find').onclick=()=>run(async()=>{
   await browser.tabs.create({url:r.url})
 })
 initReader().catch(e=>statusText(e.message))
+browser.storage.local.get('autoNews').then(s=>field('autoNews').checked=s.autoNews!==false)
+field('autoNews').onchange=()=>run(async()=>{
+  await browser.storage.local.set({autoNews:field('autoNews').checked})
+  return field('autoNews').checked?'Auto-read on':'Auto-read off'
+})
+field('readNow').onclick=()=>run(async()=>{
+  const [tab]=await browser.tabs.query({active:true,currentWindow:true})
+  let response
+  try { response=await browser.tabs.sendMessage(tab.id,{op:'readArticle'}) } catch {}
+  return response?.message || 'Allow Folio access to this site and reload the article.'
+})

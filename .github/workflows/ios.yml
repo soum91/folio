@@ -10,7 +10,17 @@ concurrency:
 permissions:
   contents: write
 jobs:
+  articles:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: pip install playwright && python3 Tests/news.py
   release:
+    needs: articles
     if: github.ref == 'refs/heads/main'
     runs-on: macos-latest
     timeout-minutes: 45

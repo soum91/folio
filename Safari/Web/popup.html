@@ -14,16 +14,20 @@ label{background:var(--soft);color:var(--accent)}
 button{display:block;width:100%;color:inherit;border:1px solid var(--line);background:transparent;margin-top:7px;text-align:left;overflow-wrap:anywhere}
 button:active{background:var(--soft)} button:disabled{opacity:.48}
 h2{font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--accent);margin:18px 0 6px}
-input{accent-color:var(--accent);transform:scale(1.25)}
+input[type=checkbox]{accent-color:var(--accent);transform:scale(1.25)}
 #status{min-height:1em}
 details{margin-top:12px}summary{font-weight:600;color:var(--accent)}
 details input:not([type=checkbox]){width:100%;box-sizing:border-box;margin:5px 0;padding:9px;border:1px solid var(--line);background:transparent;border-radius:9px;font:14px -apple-system}
 </style>
 <header>Folio <small id="host"></small></header>
 <label>EasyList ad blocking <input type="checkbox" id="ads" disabled></label>
+<h2>News &amp; articles</h2>
+<button id="readNow" style="background:var(--accent);color:Canvas">Read article ↗</button>
+<label style="margin-top:7px">Auto-read paywalled articles <input type="checkbox" id="autoNews" checked></label>
+<p>Tries the page first, then an open copy. If unavailable, sends the article URL without query parameters to Archive.ph.</p>
 <button id="archive" disabled>Find on Archive.ph ↗</button>
 <section hidden id="preview"><p id="url"></p><button id="lookup">Share URL with Archive.ph</button></section>
-<details id="reader"><summary>Unpaywall · research papers</summary>
+<details id="reader"><summary>Unpaywall DOI settings</summary>
 <p>Unpaywall receives the DOI and contact email. Email stays in local extension storage until removed.</p>
 <input id="doi" placeholder="DOI · 10.…" aria-label="Paper DOI">
 <input id="email" type="email" placeholder="Contact email" aria-label="Unpaywall email" required>

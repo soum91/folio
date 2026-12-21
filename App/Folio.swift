@@ -10,7 +10,7 @@ struct Folio: App {
                 List {
                     Section {
                         Label("Enable Folio in Settings → Safari → Extensions. Allow access on the sites you want to filter.", systemImage: "shield.lefthalf.filled")
-                        Text("Open Folio in Safari’s page menu to manage EasyList, check research papers with Unpaywall or look up an article on Archive.ph.")
+                        Text("Folio tries to reveal paywalled news articles on the page. If the full text is missing, it opens Archive.ph with the article address. Use Read article for missed pages or switch off Auto-read in Safari.")
                     } header: { Text("Safari") }
                     Section {
                         Text(login.message)
