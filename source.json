@@ -18,6 +18,16 @@
       "category": "utilities",
       "versions": [
         {
+          "version": "1.0.7",
+          "buildVersion": "7",
+          "date": "2026-12-21",
+          "localizedDescription": "Folio now initializes Mozilla Application Services before networking and account operations in both the host app and Safari extension. This addresses the startup failure observed before the login page opened. Mozilla sign-in now opens inside Folio immediately. The login view keeps persistent website data between launches and Folio restores its Mozilla account from the iOS Keychain. If Sync setup fails, Folio offers the Mozilla website and a separate retry for Sync authorization. Signing out or forgetting the saved session clears local account data and the in-app web session. A website login alone does not grant Firefox Sync. This independent integration has not been verified with a live user account.",
+          "downloadURL": "https://github.com/soum91/folio/releases/download/build-7/Folio-1.0.7.ipa",
+          "size": 24762450,
+          "minOSVersion": "16.1",
+          "sha256": "edeed3bd5894de191d398916e973a68d2f0963c32fdf6a69837151bd9b9a205e"
+        },
+        {
           "version": "1.0.6",
           "buildVersion": "6",
           "date": "2026-12-21",
@@ -58,11 +68,11 @@
           "sha256": "36195761d04a6613d69d77e9ba08a1731d8ab634e46957c39d163e179cf0870a"
         }
       ],
-      "version": "1.0.6",
+      "version": "1.0.7",
       "versionDate": "2026-12-21",
-      "downloadURL": "https://github.com/soum91/folio/releases/download/build-6/Folio-1.0.6.ipa",
-      "size": 24762438,
-      "versionDescription": "Mozilla sign-in now opens inside Folio immediately. The login view keeps persistent website data between launches and Folio restores its Mozilla account from the iOS Keychain. If Sync setup fails, Folio offers the Mozilla website and a separate retry for Sync authorization. Signing out or forgetting the saved session clears local account data and the in-app web session. A website login alone does not grant Firefox Sync. This independent integration has not been verified with a live user account."
+      "downloadURL": "https://github.com/soum91/folio/releases/download/build-7/Folio-1.0.7.ipa",
+      "size": 24762450,
+      "versionDescription": "Folio now initializes Mozilla Application Services before networking and account operations in both the host app and Safari extension. This addresses the startup failure observed before the login page opened. Mozilla sign-in now opens inside Folio immediately. The login view keeps persistent website data between launches and Folio restores its Mozilla account from the iOS Keychain. If Sync setup fails, Folio offers the Mozilla website and a separate retry for Sync authorization. Signing out or forgetting the saved session clears local account data and the in-app web session. A website login alone does not grant Firefox Sync. This independent integration has not been verified with a live user account."
     }
   ],
   "featuredApps": [
