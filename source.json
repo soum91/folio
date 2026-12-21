@@ -1,7 +1,7 @@
 {
   "name": "Folio",
   "subtitle": "Safari ad blocking and article tools",
-  "description": "EasyList network and cosmetic filtering, Unpaywall open-access research and Archive.ph lookup for Safari. Firefox tab exchange requires a Sync-enabled OAuth build and shared entitlements.",
+  "description": "EasyList, Unpaywall and Archive.ph for Safari. Sign in through Folio to send and receive Firefox tabs. Safari Sync needs a shared App Group. Mozilla does not support this independent client.",
   "iconURL": "https://raw.githubusercontent.com/soum91/folio/main/icon.png",
   "website": "https://github.com/soum91/folio",
   "sourceURL": "https://raw.githubusercontent.com/soum91/folio/main/source.json",
@@ -12,11 +12,21 @@
       "bundleIdentifier": "app.folio.safari",
       "developerName": "soum91",
       "subtitle": "Safari ad blocking and article tools",
-      "localizedDescription": "EasyList network and cosmetic filtering, Unpaywall open-access research and Archive.ph lookup for Safari. Firefox tab exchange requires a Sync-enabled OAuth build and shared entitlements.",
+      "localizedDescription": "EasyList, Unpaywall and Archive.ph for Safari. Sign in through Folio to send and receive Firefox tabs. Safari Sync needs a shared App Group. Mozilla does not support this independent client.",
       "iconURL": "https://raw.githubusercontent.com/soum91/folio/main/icon.png",
       "tintColor": "#08776B",
       "category": "utilities",
       "versions": [
+        {
+          "version": "1.0.3",
+          "buildVersion": "3",
+          "date": "2026-12-21",
+          "localizedDescription": "Replaced the missing OAuth configuration and custom callback with Mozilla WebChannel sign-in using Firefox’s public client and PKCE. Added a device picker, link sending and a received-tab inbox in Folio. The app can use local Keychain storage if the signing tool removes the App Group. Safari tab exchange still needs the same group on both targets. This integration is unsupported by Mozilla. Live sign-in and cross-device transfers have not been verified.",
+          "downloadURL": "https://github.com/soum91/folio/releases/download/build-3/Folio-1.0.3.ipa",
+          "size": 24747093,
+          "minOSVersion": "16.1",
+          "sha256": "ff1160f4ae7aeca85df92ef3e0e34087045150ef484cba050f71c35d769e81c2"
+        },
         {
           "version": "1.0.2",
           "buildVersion": "2",
@@ -28,11 +38,11 @@
           "sha256": "36195761d04a6613d69d77e9ba08a1731d8ab634e46957c39d163e179cf0870a"
         }
       ],
-      "version": "1.0.2",
+      "version": "1.0.3",
       "versionDate": "2026-12-21",
-      "downloadURL": "https://github.com/soum91/folio/releases/download/build-2/Folio-1.0.2.ipa",
-      "size": 24703818,
-      "versionDescription": "Folio for Safari adds EasyList domain and cosmetic filtering, DOI lookup and optional open-access badges through Unpaywall, plus Archive.ph lookup. Keep the Safari extension when signing this unsigned IPA. Firefox open-tab Sync and Send Tab require a configured Mozilla Sync client and shared App Group and Keychain entitlements. Live Mozilla sign-in and iPhone operation have not been verified.\nThis build has no Mozilla client ID. Firefox sign-in is unavailable."
+      "downloadURL": "https://github.com/soum91/folio/releases/download/build-3/Folio-1.0.3.ipa",
+      "size": 24747093,
+      "versionDescription": "Replaced the missing OAuth configuration and custom callback with Mozilla WebChannel sign-in using Firefox’s public client and PKCE. Added a device picker, link sending and a received-tab inbox in Folio. The app can use local Keychain storage if the signing tool removes the App Group. Safari tab exchange still needs the same group on both targets. This integration is unsupported by Mozilla. Live sign-in and cross-device transfers have not been verified."
     }
   ],
   "featuredApps": [
