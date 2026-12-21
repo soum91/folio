@@ -1,0 +1,7 @@
+The EasyList authors (https://easylist.to/), CC BY-SA 3.0 Unported.
+https://creativecommons.org/licenses/by-sa/3.0/
+Source https://github.com/easylist/easylist/tree/46c852e3cfd728d0f917d39dd2bb851065a4298a/easylist
+easylist_adservers.txt and easylist_general_hide.txt are bundled compressed.
+Folio selects plain domain and simple class/ID rules, combines with its baseline,
+and converts to Safari network rules and CSS. The adapted data is CC BY-SA 3.0.
+No affiliation with Adblock Plus, Mozilla or Unpaywall.

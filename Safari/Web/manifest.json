@@ -1,0 +1,53 @@
+{
+  "manifest_version": 3,
+  "name": "Folio",
+  "version": "1.0.1",
+  "description": "Block ads, look up archived articles and exchange tabs with Firefox.",
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Folio"
+  },
+  "permissions": [
+    "activeTab",
+    "nativeMessaging",
+    "declarativeNetRequest",
+    "storage"
+  ],
+  "optional_permissions": [
+    "tabs"
+  ],
+  "host_permissions": [
+    "http://*/*",
+    "https://*/*"
+  ],
+  "declarative_net_request": {
+    "rule_resources": [
+      {
+        "id": "ads",
+        "enabled": true,
+        "path": "ads.json"
+      }
+    ]
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "cosmetic.js",
+        "paper.js",
+        "page.js"
+      ],
+      "run_at": "document_end"
+    }
+  ],
+  "background": {
+    "scripts": [
+      "paper.js",
+      "background.js"
+    ],
+    "persistent": false
+  }
+}

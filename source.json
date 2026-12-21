@@ -1,0 +1,10 @@
+{
+  "name":"Folio",
+  "subtitle":"Safari ad blocking and article tools",
+  "description":"EasyList network and cosmetic filtering, Unpaywall open-access research and Archive.ph lookup for Safari. Firefox tab exchange requires a Sync-enabled OAuth build and shared entitlements.",
+  "iconURL":"https://raw.githubusercontent.com/soum91/folio/main/icon.png",
+  "website":"https://github.com/soum91/folio",
+  "sourceURL":"https://raw.githubusercontent.com/soum91/folio/main/source.json",
+  "tintColor":"#08776B",
+  "apps":[]
+}

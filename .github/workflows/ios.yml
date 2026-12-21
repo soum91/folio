@@ -1,0 +1,54 @@
+name: Build and publish Folio
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths-ignore: [source.json, README.md]
+concurrency:
+  group: folio-release
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: macos-latest
+    timeout-minutes: 45
+    env:
+      BUILD: ${{ github.run_number }}
+      FXA_CLIENT_ID: ${{ vars.FXA_CLIENT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/filters.py && node Tests/test.js && node Tests/popup.js && node Tests/papers.js && python3 Tests/feed.py
+      - run: brew install xcodegen
+      - run: bash build.sh ipa
+      - name: Check app, extension and feed
+        run: |
+          mv Folio-unsigned.ipa "Folio-1.0.$BUILD.ipa"
+          if [[ -z "$FXA_CLIENT_ID" ]]; then echo "This build has no Mozilla client ID. Firefox sign-in is unavailable." >> RELEASE.md; fi
+          python3 scripts/feed.py "Folio-1.0.$BUILD.ipa" "$BUILD"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Folio-unsigned
+          path: Folio-*.ipa
+          if-no-files-found: error
+      - name: Release and verify uploaded IPA before updating FlareStore
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          ipa="Folio-1.0.$BUILD.ipa"
+          tag="build-$BUILD"
+          echo >> RELEASE.md
+          echo "Source commit $GITHUB_SHA." >> RELEASE.md
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            gh release create "$tag" "$ipa" source.json --target "$GITHUB_SHA" --title "Folio 1.0.$BUILD" --notes-file RELEASE.md
+          fi
+          gh release download "$tag" -p "$ipa" -p source.json -D "$RUNNER_TEMP/verify"
+          cmp "$ipa" "$RUNNER_TEMP/verify/$ipa"
+          cmp source.json "$RUNNER_TEMP/verify/source.json"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add source.json
+          git commit -m "Update FlareStore for Folio 1.0.$BUILD"
+          git push origin HEAD:main

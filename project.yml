@@ -1,0 +1,74 @@
+name: Folio
+options:
+  deploymentTarget:
+    iOS: "16.1"
+packages:
+  Components:
+    path: Vendor/MozillaRustComponents
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0.1"
+    CURRENT_PROJECT_VERSION: "1"
+    CODE_SIGN_STYLE: Automatic
+    TARGETED_DEVICE_FAMILY: "1,2"
+    GENERATE_INFOPLIST_FILE: NO
+    CODE_SIGN_ENTITLEMENTS: Shared.entitlements
+    FOLIO_ID: app.folio.safari
+    FXA_CLIENT_ID: ""
+targets:
+  Folio:
+    type: application
+    platform: iOS
+    sources: [App, Shared]
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: $(FOLIO_ID)
+      ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDisplayName: Folio
+        UILaunchScreen: {}
+        FxAClient: $(FXA_CLIENT_ID)
+        SharedGroup: group.$(FOLIO_ID)
+        SharedKey: $(AppIdentifierPrefix)$(FOLIO_ID).account
+        CFBundleURLTypes:
+          - CFBundleURLSchemes: [foliosync]
+    dependencies:
+      - target: FolioSafari
+        embed: true
+      - package: Components
+        product: MozillaRustComponents
+  FolioSafari:
+    type: app-extension
+    platform: iOS
+    sources:
+      - Shared
+      - Safari/Handler.swift
+      - path: Safari/Web
+        buildPhase: resources
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: $(FOLIO_ID).extension
+      APPLICATION_EXTENSION_API_ONLY: YES
+      SKIP_INSTALL: YES
+    info:
+      path: Safari/Info.plist
+      properties:
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDisplayName: Folio
+        SharedGroup: group.$(FOLIO_ID)
+        SharedKey: $(AppIdentifierPrefix)$(FOLIO_ID).account
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.Safari.web-extension
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).Handler
+    dependencies:
+      - package: Components
+        product: MozillaRustComponents
+schemes:
+  Folio:
+    build:
+      targets:
+        Folio: all

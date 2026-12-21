@@ -1,0 +1,66 @@
+import Foundation
+import MozillaAppServices
+import Security
+
+struct Problem: LocalizedError {
+    let message: String
+    init(_ message: String) { self.message = message }
+    var errorDescription: String? { message }
+}
+
+enum Account {
+    static let scope = "https://identity.mozilla.com/apps/oldsync"
+    static let redirect = "foliosync://oauth/callback"
+    static let queue = DispatchQueue(label: "folio.account", qos: .userInitiated)
+    static let setup: Void = Viaduct.shared.initialize(userAgent: "Folio/1.0 (iOS)")
+    static func info(_ name: String) -> String {
+        Bundle.main.object(forInfoDictionaryKey: name) as? String ?? ""
+    }
+    static func initialize(_ account: FirefoxAccount) throws {
+        _ = setup
+        _ = try account.processEvent(event: .initialize(deviceConfig:
+            DeviceConfig(name: "Safari · Folio", deviceType: .mobile, capabilities: [.sendTab])))
+    }
+    static func locked<T>(_ body: (URL) throws -> T) throws -> T {
+        _ = setup
+        guard let dir = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: info("SharedGroup"))
+        else { throw Problem("App Group unavailable. Check signing for both targets.") }
+        let fd = open(dir.appendingPathComponent("lock").path, O_CREAT | O_RDWR, 0o600)
+        guard fd >= 0 else { throw Problem("Cannot access shared storage.") }
+        defer { close(fd) }
+        guard flock(fd, LOCK_EX | LOCK_NB) == 0 else { throw Problem("Sync is busy. Try again.") }
+        defer { flock(fd, LOCK_UN) }
+        return try body(dir)
+    }
+    static var key: [String: Any] {
+        [kSecClass as String:kSecClassGenericPassword, kSecAttrService as String:"Folio",
+         kSecAttrAccount as String:"Mozilla", kSecAttrAccessGroup as String:info("SharedKey")]
+    }
+    static func load() throws -> FirefoxAccount {
+        var q = key
+        q[kSecReturnData as String] = true
+        var item: CFTypeRef?
+        let result = SecItemCopyMatching(q as CFDictionary, &item)
+        guard result == errSecSuccess, let data = item as? Data else {
+            throw Problem(result == errSecItemNotFound ? "Sign in through Folio first." : "Keychain unavailable (\(result)). Check signing.")
+        }
+        let account = try FirefoxAccount.fromJson(data: String(decoding: data, as: UTF8.self))
+        try initialize(account)
+        return account
+    }
+    static func save(_ account: FirefoxAccount) throws {
+        let attrs: [String:Any] = [kSecValueData as String:Data(try account.toJson().utf8),
+            kSecAttrAccessible as String:kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly]
+        var result = SecItemUpdate(key as CFDictionary, attrs as CFDictionary)
+        if result == errSecItemNotFound {
+            result = SecItemAdd(key.merging(attrs) { _, b in b } as CFDictionary, nil)
+        }
+        guard result == errSecSuccess else { throw Problem("Cannot save account (\(result)). Check Keychain Sharing.") }
+    }
+    static func clear(_ dir: URL) throws {
+        let result = SecItemDelete(key as CFDictionary)
+        guard result == errSecSuccess || result == errSecItemNotFound else { throw Problem("Keychain deletion failed.") }
+        let folder = dir.appendingPathComponent("Firefox")
+        if FileManager.default.fileExists(atPath: folder.path) { try FileManager.default.removeItem(at: folder) }
+    }
+}

@@ -1,0 +1,11 @@
+Vendor/
+.build/
+*.ipa
+*.xcodeproj/
+.DS_Store
+Safari/Web/ads.json
+Safari/Web/cosmetic.js
+Safari/Web/NOTICE.txt
+__pycache__/
+App/Info.plist
+Safari/Info.plist
