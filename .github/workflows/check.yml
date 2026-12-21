@@ -24,10 +24,14 @@ jobs:
       - run: |
           set -eu
           root=$(xcrun simctl get_app_container "$DEVICE" app.folio.safari data)
-          xcrun simctl launch "$DEVICE" app.folio.safari
-          for i in {1..60}; do
-            if test -f "$root/Documents/status"; then cat "$root/Documents/status"; break; fi
-            sleep 1
+          for mode in seed restore; do
+            xcrun simctl launch "$DEVICE" app.folio.safari "$mode"
+            for i in {1..90}; do
+              if test -f "$root/Documents/$mode"; then break; fi
+              sleep 1
+            done
+            cat "$root/Documents/$mode"
+            grep -q passed "$root/Documents/$mode"
+            sleep 4
+            xcrun simctl terminate "$DEVICE" app.folio.safari
           done
-          test -f "$root/Documents/status"
-          grep -q ready "$root/Documents/status"
