@@ -1,14 +1,14 @@
 # Folio for iPhone and iPad
 
-A standalone iOS 16.1+ SwiftUI host and Safari Web Extension. Source package only. No signed build or OAuth registration is included.
+A standalone iOS 16.1+ SwiftUI host and Safari Web Extension. Download the current unsigned IPA from [Releases](https://github.com/soum91/folio/releases/latest).
 
 ## Run
 
 1. On a Mac with current Xcode and Git, install XcodeGen with `brew install xcodegen`. Run `bash build.sh` and open Folio.xcodeproj. The script checks out MozillaRustComponents from a pinned Firefox iOS revision. Swift Package Manager downloads the binary using Mozilla’s checksum. Use a recent Xcode release that supports the pinned Swift package.
-2. Set FOLIO_ID to a unique reverse-DNS identifier in project build settings. Use the same Apple team for both targets. Provision App Groups for group.<FOLIO_ID> and Keychain Sharing for <FOLIO_ID>.account under the same app identifier prefix. Keep the extension embedded. Generic sideloaders can strip these entitlements, breaking account sharing.
-3. For Mozilla integration set FXA_CLIENT_ID in project build settings to your registered public Mozilla client. Register the exact redirect `foliosync://oauth/callback` and obtain approval for `profile` and `https://identity.mozilla.com/apps/oldsync` including scoped keys. A normal Mozilla account alone does not supply this registration. Availability depends on Mozilla. Do not embed a client secret or another app’s credentials. Without registration the blocker and article lookup work independently of the account code.
+2. Set FOLIO_ID to a unique reverse-DNS identifier in project build settings. Use the same Apple team for both targets. Provision the same App Group on both targets. iOS also uses the App Group for Keychain access. If the group is missing, use the device picker and inbox in Folio. The extension cannot exchange tabs without shared storage.
+3. Sign in with email in Folio. The app uses the public Firefox Sync client referenced by Mozilla in [bug 2072443](https://bugzilla.mozilla.org/show_bug.cgi?id=2072443#c9). This is an unsupported third-party integration. Mozilla may show Firefox during authorization. The device name is Safari · Folio. The WebChannel accepts the OAuth code and state from the main accounts.firefox.com frame. Mozilla Application Services handles PKCE, scoped keys and token exchange.
 4. Build and run Folio on iPhone. Enable Folio under Settings → Apps → Safari → Extensions (Settings → Safari on older versions). Grant site access as needed. Open a web page and select Folio in Safari's page menu.
-5. For an unsigned build run `bash build.sh ipa` with FXA_CLIENT_ID set in the environment if available. The Actions workflow on main and manual runs uses a repository variable of that name. The unsigned IPA requires signing both targets with matching entitlements before installation.
+5. For an unsigned build run `bash build.sh ipa`. The unsigned IPA requires signing both targets with matching entitlements before installation.
 
 ## Controls and limits
 
@@ -21,7 +21,7 @@ A standalone iOS 16.1+ SwiftUI host and Safari Web Extension. Source package onl
 
 ## Verification
 
-Run `python3 scripts/filters.py && node Tests/test.js && node Tests/popup.js && node Tests/papers.js && python3 Tests/feed.py` from the project root. The popup test uses mock browser and native messaging APIs. On a device, verify the rules toggle against a subresource from doubleclick.net, try an archive lookup, then test both directions with a second Firefox device. Confirm a private tab never appears on the other device, sign out and verify the popup requests sign-in.
+Run `python3 scripts/filters.py && node Tests/test.js && node Tests/popup.js && node Tests/papers.js && node Tests/channel.js && python3 Tests/feed.py` from the project root. The popup test uses mock browser and native messaging APIs. On a device, verify the rules toggle against a subresource from doubleclick.net, try an archive lookup, then test both directions with a second Firefox device. Confirm a private tab never appears on the other device, sign out and verify the popup requests sign-in.
 
 Mozilla iOS source and licensing are available at https://github.com/mozilla-mobile/firefox-ios/tree/c2ccda19ef13c993154e0c8456d4a75c64cdf49f/MozillaRustComponents and https://github.com/mozilla/application-services . Review dependency notices before distribution.
 

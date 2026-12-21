@@ -15,7 +15,7 @@ git -C Vendor checkout --detach "$revision"
 test -f Vendor/MozillaRustComponents/Package.swift
 xcodegen generate
 if [[ ${1:-} == ipa ]]; then
-  xcodebuild -project Folio.xcodeproj -scheme Folio -configuration Release -destination generic/platform=iOS -derivedDataPath .build CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION="$BUILD" MARKETING_VERSION="1.0.$BUILD" FXA_CLIENT_ID="${FXA_CLIENT_ID:-}" build
+  xcodebuild -project Folio.xcodeproj -scheme Folio -configuration Release -destination generic/platform=iOS -derivedDataPath .build CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION="$BUILD" MARKETING_VERSION="1.0.$BUILD" build
   mkdir -p .build/Payload
   ditto .build/Build/Products/Release-iphoneos/Folio.app .build/Payload/Folio.app
   test -s .build/Payload/Folio.app/PlugIns/FolioSafari.appex/manifest.json

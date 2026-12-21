@@ -15,12 +15,17 @@ settings:
     GENERATE_INFOPLIST_FILE: NO
     CODE_SIGN_ENTITLEMENTS: Shared.entitlements
     FOLIO_ID: app.folio.safari
-    FXA_CLIENT_ID: ""
+    FXA_CLIENT_ID: "5882386c6d801776"
 targets:
   Folio:
     type: application
     platform: iOS
-    sources: [App, Shared]
+    sources:
+      - path: App
+        excludes: [MozillaChannel.js]
+      - path: App/MozillaChannel.js
+        buildPhase: resources
+      - Shared
     settings:
       PRODUCT_BUNDLE_IDENTIFIER: $(FOLIO_ID)
       ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
@@ -58,9 +63,6 @@ targets:
         UILaunchScreen: {}
         FxAClient: $(FXA_CLIENT_ID)
         SharedGroup: group.$(FOLIO_ID)
-        SharedKey: $(AppIdentifierPrefix)$(FOLIO_ID).account
-        CFBundleURLTypes:
-          - CFBundleURLSchemes: [foliosync]
     dependencies:
       - target: FolioSafari
         embed: true
@@ -85,7 +87,6 @@ targets:
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleDisplayName: Folio
         SharedGroup: group.$(FOLIO_ID)
-        SharedKey: $(AppIdentifierPrefix)$(FOLIO_ID).account
         NSExtension:
           NSExtensionPointIdentifier: com.apple.Safari.web-extension
           NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).Handler

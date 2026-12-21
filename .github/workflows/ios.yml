@@ -16,16 +16,14 @@ jobs:
     timeout-minutes: 45
     env:
       BUILD: ${{ github.run_number }}
-      FXA_CLIENT_ID: ${{ vars.FXA_CLIENT_ID }}
     steps:
       - uses: actions/checkout@v4
-      - run: python3 scripts/filters.py && node Tests/test.js && node Tests/popup.js && node Tests/papers.js && python3 Tests/feed.py
+      - run: python3 scripts/filters.py && node Tests/test.js && node Tests/popup.js && node Tests/papers.js && node Tests/channel.js && python3 Tests/feed.py
       - run: brew install xcodegen
       - run: bash build.sh ipa
       - name: Check app, extension and feed
         run: |
           mv Folio-unsigned.ipa "Folio-1.0.$BUILD.ipa"
-          if [[ -z "$FXA_CLIENT_ID" ]]; then echo "This build has no Mozilla client ID. Firefox sign-in is unavailable." >> RELEASE.md; fi
           python3 scripts/feed.py "Folio-1.0.$BUILD.ipa" "$BUILD"
       - uses: actions/upload-artifact@v4
         with:

@@ -11,6 +11,9 @@ def publish(ipa,build):
             assert meta['CFBundleIdentifier']=='app.folio.safari'+suffix
             assert meta['CFBundleVersion']==build and meta['CFBundleShortVersionString']==version
             assert z.read(p+meta['CFBundleExecutable'])[:4] in (bytes.fromhex('cffaedfe'),bytes.fromhex('cafebabe'))
+        assert app['FxAClient']=='5882386c6d801776'
+        assert app['SharedGroup']==extension['SharedGroup']=='group.app.folio.safari'
+        assert b'fxaccounts:oauth_login' in z.read(root+'MozillaChannel.js')
         assert extension['NSExtension']['NSExtensionPointIdentifier']=='com.apple.Safari.web-extension'
         assert json.loads(z.read(ext+'manifest.json'))['version']==version
         assert len(json.loads(z.read(ext+'ads.json')))>40000
@@ -19,6 +22,7 @@ def publish(ipa,build):
         assert z.testzip() is None
     path=Path('source.json')
     feed=json.loads(path.read_text())
+    feed["description"]="EasyList, Unpaywall and Archive.ph for Safari. Sign in through Folio to send and receive Firefox tabs. Safari Sync needs a shared App Group. Mozilla does not support this independent client."
     history=feed['apps'][0]['versions'] if feed['apps'] else []
     if history and int(history[0]['buildVersion'])>=int(build): raise ValueError('Duplicate or older build')
     url=feed['website']+'/releases/download/build-'+build+'/'+ipa.name

@@ -10,7 +10,7 @@ struct Problem: LocalizedError {
 
 enum Account {
     static let scope = "https://identity.mozilla.com/apps/oldsync"
-    static let redirect = "foliosync://oauth/callback"
+    static let redirect = "urn:ietf:wg:oauth:2.0:oob:oauth-redirect-webchannel"
     static let queue = DispatchQueue(label: "folio.account", qos: .userInitiated)
     static let setup: Void = Viaduct.shared.initialize(userAgent: "Folio/1.0 (iOS)")
     static func info(_ name: String) -> String {
@@ -21,10 +21,22 @@ enum Account {
         _ = try account.processEvent(event: .initialize(deviceConfig:
             DeviceConfig(name: "Safari · Folio", deviceType: .mobile, capabilities: [.sendTab])))
     }
+    static let group: String? = {
+        let name = info("SharedGroup")
+        guard !name.isEmpty, FileManager.default.containerURL(forSecurityApplicationGroupIdentifier:name) != nil else { return nil }
+        return name
+    }()
     static func locked<T>(_ body: (URL) throws -> T) throws -> T {
         _ = setup
-        guard let dir = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: info("SharedGroup"))
-        else { throw Problem("App Group unavailable. Check signing for both targets.") }
+        let dir: URL
+        if let group, let container = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier:group) {
+            dir = container
+        } else {
+            guard Bundle.main.bundleURL.pathExtension != "appex" else {
+                throw Problem("Shared App Group missing. Send and receive links in Folio or re-sign both targets with the same group.")
+            }
+            dir = try FileManager.default.url(for:.applicationSupportDirectory,in:.userDomainMask,appropriateFor:nil,create:true)
+        }
         let fd = open(dir.appendingPathComponent("lock").path, O_CREAT | O_RDWR, 0o600)
         guard fd >= 0 else { throw Problem("Cannot access shared storage.") }
         defer { close(fd) }
@@ -33,8 +45,10 @@ enum Account {
         return try body(dir)
     }
     static var key: [String: Any] {
-        [kSecClass as String:kSecClassGenericPassword, kSecAttrService as String:"Folio",
-         kSecAttrAccount as String:"Mozilla", kSecAttrAccessGroup as String:info("SharedKey")]
+        var query: [String:Any] = [kSecClass as String:kSecClassGenericPassword, kSecAttrService as String:"Folio",
+         kSecAttrAccount as String:"Mozilla"]
+        if let group { query[kSecAttrAccessGroup as String] = group }
+        return query
     }
     static func load() throws -> FirefoxAccount {
         var q = key

@@ -13,9 +13,10 @@ with tempfile.TemporaryDirectory() as tmp:
             app='Payload/Folio.app/'
             ext=app+'PlugIns/FolioSafari.appex/'
             for prefix,suffix in [(app,''),(ext,'.extension')]:
-                info=dict(CFBundleIdentifier='app.folio.safari'+suffix,CFBundleExecutable='Test',CFBundleVersion=i,CFBundleShortVersionString='1.0.'+i,MinimumOSVersion='16.1',NSExtension=dict(NSExtensionPointIdentifier='com.apple.Safari.web-extension'))
+                info=dict(FxAClient='5882386c6d801776',SharedGroup='group.app.folio.safari',CFBundleIdentifier='app.folio.safari'+suffix,CFBundleExecutable='Test',CFBundleVersion=i,CFBundleShortVersionString='1.0.'+i,MinimumOSVersion='16.1',NSExtension=dict(NSExtensionPointIdentifier='com.apple.Safari.web-extension'))
                 z.writestr(prefix+'Info.plist',plistlib.dumps(info))
                 z.writestr(prefix+'Test',bytes.fromhex('cffaedfe'))
+            z.write(base/'App/MozillaChannel.js',app+'MozillaChannel.js')
             for p in (base/'Safari/Web').iterdir():
                 if p.name=='manifest.json':z.writestr(ext+p.name,json.dumps(dict(json.loads(p.read_text()),version='1.0.'+i)))
                 elif p.is_file():z.write(p,ext+p.name)
