@@ -22,13 +22,23 @@ jobs:
   release:
     needs: articles
     if: github.ref == 'refs/heads/main'
-    runs-on: macos-latest
+    runs-on: macos-15
     timeout-minutes: 45
     env:
       BUILD: ${{ github.run_number }}
     steps:
       - uses: actions/checkout@v4
       - run: python3 scripts/filters.py && node Tests/test.js && node Tests/popup.js && node Tests/papers.js && node Tests/channel.js && node Tests/startup.js && python3 Tests/feed.py
+      - name: Select a stable Xcode 26 installation
+        run: |
+          selected=$(python3 - <<'PYTHON'
+          from pathlib import Path
+          import re
+          builds = [(tuple(map(int,p.stem[6:].split('.'))),p) for p in Path('/Applications').glob('Xcode_26*.app') if re.fullmatch(r'Xcode_26([.][0-9]+)*',p.stem)]
+          print(max(builds)[1])
+          PYTHON
+          )
+          echo "DEVELOPER_DIR=$selected/Contents/Developer" >> "$GITHUB_ENV"
       - run: brew install xcodegen
       - run: bash build.sh ipa
       - name: Check app, extension and feed
