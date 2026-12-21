@@ -1,10 +1,41 @@
 {
-  "name":"Folio",
-  "subtitle":"Safari ad blocking and article tools",
-  "description":"EasyList network and cosmetic filtering, Unpaywall open-access research and Archive.ph lookup for Safari. Firefox tab exchange requires a Sync-enabled OAuth build and shared entitlements.",
-  "iconURL":"https://raw.githubusercontent.com/soum91/folio/main/icon.png",
-  "website":"https://github.com/soum91/folio",
-  "sourceURL":"https://raw.githubusercontent.com/soum91/folio/main/source.json",
-  "tintColor":"#08776B",
-  "apps":[]
+  "name": "Folio",
+  "subtitle": "Safari ad blocking and article tools",
+  "description": "EasyList network and cosmetic filtering, Unpaywall open-access research and Archive.ph lookup for Safari. Firefox tab exchange requires a Sync-enabled OAuth build and shared entitlements.",
+  "iconURL": "https://raw.githubusercontent.com/soum91/folio/main/icon.png",
+  "website": "https://github.com/soum91/folio",
+  "sourceURL": "https://raw.githubusercontent.com/soum91/folio/main/source.json",
+  "tintColor": "#08776B",
+  "apps": [
+    {
+      "name": "Folio",
+      "bundleIdentifier": "app.folio.safari",
+      "developerName": "soum91",
+      "subtitle": "Safari ad blocking and article tools",
+      "localizedDescription": "EasyList network and cosmetic filtering, Unpaywall open-access research and Archive.ph lookup for Safari. Firefox tab exchange requires a Sync-enabled OAuth build and shared entitlements.",
+      "iconURL": "https://raw.githubusercontent.com/soum91/folio/main/icon.png",
+      "tintColor": "#08776B",
+      "category": "utilities",
+      "versions": [
+        {
+          "version": "1.0.2",
+          "buildVersion": "2",
+          "date": "2026-12-21",
+          "localizedDescription": "Folio for Safari adds EasyList domain and cosmetic filtering, DOI lookup and optional open-access badges through Unpaywall, plus Archive.ph lookup. Keep the Safari extension when signing this unsigned IPA. Firefox open-tab Sync and Send Tab require a configured Mozilla Sync client and shared App Group and Keychain entitlements. Live Mozilla sign-in and iPhone operation have not been verified.\nThis build has no Mozilla client ID. Firefox sign-in is unavailable.",
+          "downloadURL": "https://github.com/soum91/folio/releases/download/build-2/Folio-1.0.2.ipa",
+          "size": 24703818,
+          "minOSVersion": "16.1",
+          "sha256": "36195761d04a6613d69d77e9ba08a1731d8ab634e46957c39d163e179cf0870a"
+        }
+      ],
+      "version": "1.0.2",
+      "versionDate": "2026-12-21",
+      "downloadURL": "https://github.com/soum91/folio/releases/download/build-2/Folio-1.0.2.ipa",
+      "size": 24703818,
+      "versionDescription": "Folio for Safari adds EasyList domain and cosmetic filtering, DOI lookup and optional open-access badges through Unpaywall, plus Archive.ph lookup. Keep the Safari extension when signing this unsigned IPA. Firefox open-tab Sync and Send Tab require a configured Mozilla Sync client and shared App Group and Keychain entitlements. Live Mozilla sign-in and iPhone operation have not been verified.\nThis build has no Mozilla client ID. Firefox sign-in is unavailable."
+    }
+  ],
+  "featuredApps": [
+    "app.folio.safari"
+  ]
 }
