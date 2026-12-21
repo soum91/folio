@@ -12,7 +12,12 @@ enum Account {
     static let scope = "https://identity.mozilla.com/apps/oldsync"
     static let redirect = "urn:ietf:wg:oauth:2.0:oob:oauth-redirect-webchannel"
     static let queue = DispatchQueue(label: "folio.account", qos: .userInitiated)
-    static let setup: Void = Viaduct.shared.initialize(userAgent: "Folio/1.0 (iOS)")
+    // Mozilla requires global initialization before any Rust component is used.
+    // This lazy constant runs once in each process, including the extension.
+    static let setup: Void = {
+        MozillaAppServices.initialize()
+        Viaduct.shared.initialize(userAgent: "Folio/1.0 (iOS)")
+    }()
     static func info(_ name: String) -> String {
         Bundle.main.object(forInfoDictionaryKey: name) as? String ?? ""
     }
@@ -62,6 +67,7 @@ enum Account {
         return query
     }
     static func load() throws -> FirefoxAccount {
+        _ = setup
         var q = key
         q[kSecReturnData as String] = true
         var item: CFTypeRef?

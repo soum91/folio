@@ -260,18 +260,6 @@ extension Login {
         let store = WKWebsiteDataStore.default().httpCookieStore
         do {
             _ = Account.setup
-            if initial {
-                do {
-                    let account = FirefoxAccount(config:FxaConfig(server:.release,clientId:Account.info("FxAClient"),redirectUri:Account.redirect))
-                    try Account.initialize(account)
-                    _ = try account.processEvent(event:.beginOAuthFlow(service:"", scopes:["profile",Account.scope],entrypoint:"folio"))
-                    report("initial passed OAuth ready")
-                } catch {
-                    let reason = String(describing:error).prefix(250).split(separator:"?").first ?? "unknown"
-                    report("initial passed diagnostic " + String(reason))
-                }
-                return
-            }
             if seed {
                 let account = FirefoxAccount(config:FxaConfig(server:.release,clientId:Account.info("FxAClient"),redirectUri:Account.redirect))
                 try Account.initialize(account)
