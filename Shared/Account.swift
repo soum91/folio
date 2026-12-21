@@ -37,11 +37,29 @@ enum Account {
         _ = try account.processEvent(event: .initialize(deviceConfig:
             DeviceConfig(name: "Safari · Folio", deviceType: .mobile, capabilities: [.sendTab])))
     }
-    static let group: String? = {
-        let name = info("SharedGroup")
-        guard !name.isEmpty, FileManager.default.containerURL(forSecurityApplicationGroupIdentifier:name) != nil else { return nil }
-        return name
-    }()
+    static var group:String? { Signing.active }
+    static func usable(_ account: FirefoxAccount) throws -> Bool {
+        switch account.getState() {
+        case .connected: return true
+        case .authIssues:
+            // A scoped client may lack Mozilla's full account session.
+            // Require a fresh grant for Sync and its scoped key before use.
+            guard account.hasScope(scope: scope) else { return false }
+            let grant = try account.getAccessToken(scope:scope,useCache:false)
+            return grant.scope == scope && grant.key != nil
+        default: return false
+        }
+    }
+    static func needsLogin(_ error: Error) -> Bool {
+        if let p = error as? Problem { return p.message.hasPrefix("Sign in") }
+        if let e = error as? FxaError {
+            switch e {
+            case .Authentication, .Forbidden, .SyncScopedKeyMissingInServerResponse: return true
+            default: break
+            }
+        }
+        return false
+    }
     static func locked<T>(_ body: (URL) throws -> T) throws -> T {
         _ = setup
         let dir: URL

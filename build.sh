@@ -19,5 +19,7 @@ if [[ ${1:-} == ipa ]]; then
   mkdir -p .build/Payload
   ditto .build/Build/Products/Release-iphoneos/Folio.app .build/Payload/Folio.app
   test -s .build/Payload/Folio.app/PlugIns/FolioSafari.appex/manifest.json
+  bash scripts/stage-signatures.sh .build/Payload/Folio.app
   ditto -ck --keepParent .build/Payload Folio-unsigned.ipa
+  bash scripts/verify-groups.sh Folio-unsigned.ipa
 fi

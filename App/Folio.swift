@@ -17,7 +17,7 @@ struct Folio: App {
                         Text(login.message)
                         if login.connected {
                             if Account.group == nil {
-                                Text("Your signer removed the App Group. You can still send and receive links here. Safari Sync needs the shared group.").foregroundStyle(.secondary)
+                                Text("Safari sharing is unavailable. You can still exchange links in Folio.").foregroundStyle(.secondary)
                             }
                             Button("Refresh devices and inbox") { login.exchange() }
                             if !login.devices.isEmpty {
@@ -42,6 +42,13 @@ struct Folio: App {
                     } header: { Text("Firefox Sync") } footer: {
                         Text("Use Sync open tabs in Safari to exchange regular tabs. Load devices to receive tabs or send the current page.")
                     }.disabled(login.busy)
+                    Section("Safari sharing") {
+                        LabeledContent("App Group",value:Signing.active ?? "Unavailable")
+                        Text(Signing.detail).font(.footnote)
+                        if Signing.active == nil {
+                            Text(Signing.expected).font(.footnote.monospaced()).textSelection(.enabled)
+                        }
+                    }
                     Section("About") {
                         Link("EasyList authors · adapted filters · CC BY-SA 3.0", destination: URL(string:"https://easylist.to/pages/licence.html")!)
                         LabeledContent("Installed version", value: Account.info("CFBundleShortVersionString") + " (" + Account.info("CFBundleVersion") + ")")
@@ -117,7 +124,7 @@ final class Login: NSObject, ObservableObject {
             do {
                 let ok = try Account.locked { _ in
                     let account = try Account.load()
-                    guard account.getState() == .connected else { return false }
+                    guard try Account.usable(account) else { return false }
                     try Account.save(account)
                     return true
                 }
@@ -226,7 +233,7 @@ final class Login: NSObject, ObservableObject {
                     self.message = device == nil ? "Updated Firefox devices and inbox." : "Tab sent."
                     self.busy = false
                 }
-            } catch { self.update((error as? Problem)?.message ?? "Firefox request failed. Check your connection.",connected:true) }
+            } catch { self.update(Account.failure(error,at:"Firefox device request"),connected:!Account.needsLogin(error)) }
         }
     }
     func disconnect() {

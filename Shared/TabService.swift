@@ -6,7 +6,7 @@ enum TabService {
     static func perform(_ msg: Object) throws -> Object {
         return try Account.locked { dir in
             let account = try Account.load()
-            guard account.getState() == .connected else { throw Problem("Sign in again through Folio.") }
+            guard try Account.usable(account) else { throw Problem("Sign in again through Folio.") }
             let folder = dir.appendingPathComponent("Firefox")
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             let reply: Object
