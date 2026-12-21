@@ -43,7 +43,7 @@ struct Folio: App {
                         LabeledContent("Installed version", value: Account.info("CFBundleShortVersionString") + " (" + Account.info("CFBundleVersion") + ")")
                         Link("Mozilla Application Services · MPL 2.0", destination: URL(string:"https://github.com/mozilla/application-services")!)
                     }
-                }.navigationTitle("Folio").tint(.teal).task { login.check() }
+                }.navigationTitle("Folio").tint(.teal).task { login.start() }
             .sheet(item:$login.request) { request in
                 NavigationStack {
                     MozillaView(request:request,script:login.script,finish:login.finish)
@@ -86,6 +86,9 @@ final class Login: NSObject, ObservableObject {
             } catch { self.update(error.localizedDescription, connected: false) }
         }
     }
+    func report(_ value:String) {
+        try? value.write(to:FileManager.default.urls(for:.documentDirectory,in:.userDomainMask)[0].appendingPathComponent("status"),atomically:true,encoding:.utf8)
+    }
     func start() {
         guard !busy else { return }
         guard !script.isEmpty else { message = "Sign-in resources are missing. Reinstall Folio."; return }
@@ -107,8 +110,12 @@ final class Login: NSObject, ObservableObject {
                 DispatchQueue.main.async {
                     self.pending = account
                     self.request = Authorization(url:url,state:state)
+                    self.report("ready")
                 }
-            } catch { self.update((error as? Problem)?.message ?? "Cannot reach Mozilla. Check your connection.",connected:false) }
+            } catch {
+                let summary = String(describing:error).components(separatedBy:"(").first ?? "unknown"
+                self.report(String(summary.prefix(50)) + " " + ((error as? Problem)?.message ?? "SDK failed") )
+            }
         }
     }
     func finish(_ id: UUID, _ code: String?) {
