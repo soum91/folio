@@ -24,6 +24,31 @@ targets:
     settings:
       PRODUCT_BUNDLE_IDENTIFIER: $(FOLIO_ID)
       ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+      ENABLE_USER_SCRIPT_SANDBOXING: NO
+    postBuildScripts:
+      - name: Supply missing Mozilla framework bundle metadata
+        basedOnDependencyAnalysis: false
+        script: |
+          set -eu
+          fw="$TARGET_BUILD_DIR/$FRAMEWORKS_FOLDER_PATH/MozillaRustComponents.framework"
+          if [ -d "$fw" ] && [ ! -f "$fw/Info.plist" ]; then
+            test -s "$fw/MozillaRustComponents"
+            file "$fw/MozillaRustComponents"
+            /usr/bin/python3 - "$fw" "$IPHONEOS_DEPLOYMENT_TARGET" <<'PYTHON'
+          import pathlib, plistlib, sys
+          root = pathlib.Path(sys.argv[1])
+          metadata = dict(CFBundleIdentifier="org.mozilla.MozillaRustComponents",
+              CFBundleExecutable="MozillaRustComponents", CFBundleName="MozillaRustComponents",
+              CFBundlePackageType="FMWK", CFBundleInfoDictionaryVersion="6.0",
+              CFBundleShortVersionString="164.0", CFBundleVersion="164",
+              CFBundleSupportedPlatforms=["iPhoneOS"], MinimumOSVersion=sys.argv[2])
+          (root / "Info.plist").write_bytes(plistlib.dumps(metadata))
+          PYTHON
+            plutil -lint "$fw/Info.plist"
+            if [ "$CODE_SIGNING_ALLOWED" = YES ] && [ -n "$EXPANDED_CODE_SIGN_IDENTITY" ]; then
+              codesign --force --sign "$EXPANDED_CODE_SIGN_IDENTITY" --timestamp=none "$fw"
+            fi
+          fi
     info:
       path: App/Info.plist
       properties:
