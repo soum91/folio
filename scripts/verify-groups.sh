@@ -6,7 +6,7 @@ ditto -x -k "$1" "$work"
 app="$work/Payload/Folio.app"
 for target in "$app" "$app/PlugIns/FolioSafari.appex"; do
   codesign --verify --strict "$target"
-  codesign --display --entitlements - "$target" > "$work/signature.plist"
+  codesign --display --xml --entitlements - "$target" > "$work/signature.plist"
   python3 - "$work/signature.plist" "$target/Info.plist" <<'PY'
 import plistlib,sys
 with open(sys.argv[1],"rb") as f:
