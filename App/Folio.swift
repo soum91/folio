@@ -1,4 +1,5 @@
 import SwiftUI
+import WebKit
 import MozillaAppServices
 
 @main
@@ -34,6 +35,9 @@ struct Folio: App {
                         } else {
                             Text("Folio uses Firefox’s public Sync client. Mozilla may display Firefox during sign-in. This independent integration is unsupported by Mozilla.").font(.footnote)
                             Button("Sign in to Mozilla") { login.start() }
+                            if login.hasSession {
+                                Button("Forget saved sign-in", role:.destructive) { login.disconnect() }
+                            }
                         }
                     } header: { Text("Firefox Sync") } footer: {
                         Text("Use Sync open tabs in Safari to exchange regular tabs. Load devices to receive tabs or send the current page.")
@@ -44,14 +48,32 @@ struct Folio: App {
                         Link("Mozilla Application Services · MPL 2.0", destination: URL(string:"https://github.com/mozilla/application-services")!)
                     }
                 }.navigationTitle("Folio").tint(.teal).task { login.check() }
-            .sheet(item:$login.request) { request in
-                NavigationStack {
-                    MozillaView(request:request,script:login.script,finish:login.finish)
-                        .navigationTitle("accounts.firefox.com")
-                        .navigationBarTitleDisplayMode(.inline)
-                        .toolbar { ToolbarItem(placement:.cancellationAction) { Button("Cancel") { login.finish(request.id,nil) } } }
-                }.interactiveDismissDisabled()
             }
+            .sheet(isPresented:$login.presented) {
+                NavigationStack {
+                    VStack(spacing:0) {
+                        if let flow = login.request {
+                            if flow.state.isEmpty {
+                                Text(login.message).font(.footnote).padding(10)
+                                Button("Retry Sync authorization") { login.prepare() }.padding(.bottom,8)
+                            }
+                            MozillaView(request:flow,script:login.script,finish:login.finish)
+                                .id(flow.id)
+                        } else {
+                            ProgressView(login.message).padding()
+                            if !login.finishing {
+                                Button("Open Mozilla website now") { login.openWebsite() }
+                            }
+                        }
+                    }
+                    .navigationTitle("accounts.firefox.com")
+                    .navigationBarTitleDisplayMode(.inline)
+                    .toolbar {
+                        ToolbarItem(placement:.cancellationAction) {
+                            Button("Close") { login.cancel() }.disabled(login.finishing)
+                        }
+                    }
+                }.interactiveDismissDisabled()
             }
         }
     }
@@ -61,6 +83,10 @@ final class Login: NSObject, ObservableObject {
     @Published var connected = false
     @Published var busy = false
     @Published var message = "Checking account…"
+    @Published var presented = false
+    @Published var finishing = false
+    @Published var hasSession = UserDefaults.standard.bool(forKey:"MozillaSession")
+    private var attempt = UUID()
     @Published var request: Authorization?
     @Published var link = ""
     @Published var devices = [[String:String]]()
@@ -70,27 +96,66 @@ final class Login: NSObject, ObservableObject {
     func update(_ value: String, connected: Bool) {
         DispatchQueue.main.async {
             self.message = value
+            self.presented = false
+            self.finishing = false
+            self.request = nil
+            if connected { self.remember(true) }
             self.connected = connected
             self.busy = false
             self.pending = nil
             if !connected { self.devices = []; self.received = []; self.link = "" }
         }
     }
+    func remember(_ saved:Bool) {
+        hasSession = saved
+        UserDefaults.standard.set(saved,forKey:"MozillaSession")
+    }
     func check() {
         guard !busy else { return }
         busy = true
         Account.queue.async {
             do {
-                let ok = try Account.locked { _ in try Account.load().getState() == .connected }
+                let ok = try Account.locked { _ in
+                    let account = try Account.load()
+                    guard account.getState() == .connected else { return false }
+                    try Account.save(account)
+                    return true
+                }
                 self.update(ok ? "Connected as Safari · Folio" : "Please sign in again.", connected: ok)
-            } catch { self.update(error.localizedDescription, connected: false) }
+            } catch { self.update(Account.failure(error, at:"Restoring account"), connected: false) }
         }
     }
     func start() {
         guard !busy else { return }
         guard !script.isEmpty else { message = "Sign-in resources are missing. Reinstall Folio."; return }
         busy = true
-        message = "Opening Mozilla sign-in…"
+        presented = true
+        remember(true)
+        prepare()
+    }
+    func cancel() {
+        attempt = UUID()
+        pending = nil
+        request = nil
+        presented = false
+        busy = false
+        message = "Sync is disconnected. Mozilla website sessions are kept on this device."
+    }
+    func openWebsite() {
+        attempt = UUID()
+        fallback("Mozilla account page.")
+    }
+    func fallback(_ reason:String) {
+        pending = nil
+        message = reason + " Website sign-in alone does not connect Sync."
+        request = Authorization(url:URL(string:"https://accounts.firefox.com/")!,state:"")
+    }
+    func prepare() {
+        let ticket = UUID()
+        attempt = ticket
+        request = nil
+        pending = nil
+        message = "Preparing Mozilla sign-in…"
         Account.queue.async {
             do {
                 _ = Account.setup
@@ -105,17 +170,29 @@ final class Login: NSObject, ObservableObject {
                     throw Problem("Mozilla did not return a valid authorization URL.")
                 }
                 DispatchQueue.main.async {
+                    guard self.attempt == ticket else { return }
                     self.pending = account
                     self.request = Authorization(url:url,state:state)
                 }
-            } catch { self.update((error as? Problem)?.message ?? "Cannot reach Mozilla. Check your connection.",connected:false) }
+            } catch {
+                let reason = Account.failure(error,at:"Preparing Sync")
+                DispatchQueue.main.async {
+                    guard self.attempt == ticket else { return }
+                    self.fallback(reason)
+                }
+            }
         }
     }
     func finish(_ id: UUID, _ code: String?) {
-        guard let request, request.id == id, let account = pending else { return }
+        guard let request, request.id == id, !finishing else { return }
+        guard let code, !code.isEmpty, !request.state.isEmpty, let account = pending else {
+            if request.state.isEmpty { update("Mozilla website could not load. Retry sign-in.",connected:false) }
+            else { fallback("Authorization page did not load.") }
+            return
+        }
         self.request = nil
         pending = nil
-        guard let code else { update("Sign-in closed. Try again.",connected:false); return }
+        finishing = true
         message = "Checking Sync access…"
         Account.queue.async {
             do {
@@ -124,12 +201,12 @@ final class Login: NSObject, ObservableObject {
                     throw Problem("Mozilla did not grant open-tab Sync access.")
                 }
                 try Account.locked { dir in
-                    try Account.clear(dir)
                     try Account.save(account)
+                    try Account.clearCache(dir)
                 }
                 self.update("Connected as Safari · Folio",connected:true)
             } catch {
-                self.update((error as? Problem)?.message ?? "Mozilla could not complete sign-in. Retry with email sign-in.",connected:false)
+                self.update(Account.failure(error,at:"Completing Sync"),connected:false)
             }
         }
     }
@@ -160,8 +237,13 @@ final class Login: NSObject, ObservableObject {
                     if let account = try? Account.load() { account.disconnect() }
                     try Account.clear(dir)
                 }
-                self.update("Disconnected", connected: false)
-            } catch { self.update(error.localizedDescription, connected: true) }
+                DispatchQueue.main.async {
+                    WKWebsiteDataStore.default().removeData(ofTypes:WKWebsiteDataStore.allWebsiteDataTypes(),modifiedSince:.distantPast) {
+                        self.remember(false)
+                        self.update("Signed out. Saved Mozilla session removed.", connected:false)
+                    }
+                }
+            } catch { self.update(Account.failure(error,at:"Signing out"), connected:false) }
         }
     }
 }

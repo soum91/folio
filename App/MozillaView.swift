@@ -20,10 +20,12 @@ struct MozillaView: UIViewRepresentable {
     func makeCoordinator() -> Coordinator { Coordinator(self) }
     func makeUIView(context: Context) -> WKWebView {
         let config = WKWebViewConfiguration()
-        config.websiteDataStore = .nonPersistent()
+        config.websiteDataStore = .default()
         let controller = config.userContentController
-        controller.addUserScript(WKUserScript(source: script, injectionTime: .atDocumentStart, forMainFrameOnly: true))
-        controller.add(context.coordinator, name: "folioOAuth")
+        if !request.state.isEmpty {
+            controller.addUserScript(WKUserScript(source: script, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+            controller.add(context.coordinator, name: "folioOAuth")
+        }
         let view = WKWebView(frame: .zero, configuration: config)
         view.navigationDelegate = context.coordinator
         view.load(URLRequest(url: request.url))
@@ -54,6 +56,9 @@ struct MozillaView: UIViewRepresentable {
                   data["state"] == parent.request.state,
                   let code = data["code"], !code.isEmpty else { return }
             parent.finish(parent.request.id, code)
+        }
+        func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
+            if (error as NSError).code != NSURLErrorCancelled { parent.finish(parent.request.id, nil) }
         }
         func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
             if (error as NSError).code != NSURLErrorCancelled { parent.finish(parent.request.id, nil) }

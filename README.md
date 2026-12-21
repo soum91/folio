@@ -29,3 +29,7 @@ Mozilla iOS source and licensing are available at https://github.com/mozilla-mob
 ## Distribution
 
 The workflow verifies the package, publishes the unsigned release and compares the uploaded files before committing source.json. The planned public feed is https://raw.githubusercontent.com/soum91/folio/main/source.json and is empty until the first successful build.
+
+### Sign-in storage
+
+Sign in inside Folio. Mozilla controls cookie expiry. Folio uses WebKit's persistent site store and stores the Mozilla SDK account in the device-only Keychain. It never saves your password itself. If initial Sync authorization fails, the in-app Mozilla website remains available. Use Retry Sync authorization to connect Firefox. Website sign-in alone does not enable tab exchange. Disconnect Firefox or Forget saved sign-in clears the local account, tabs, inbox and in-app web data. Keep the same signing identity and App Group when updating.

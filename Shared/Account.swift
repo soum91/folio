@@ -16,6 +16,17 @@ enum Account {
     static func info(_ name: String) -> String {
         Bundle.main.object(forInfoDictionaryKey: name) as? String ?? ""
     }
+    static func failure(_ error: Error, at stage:String) -> String {
+        if let problem = error as? Problem { return problem.message }
+        guard let e = error as? FxaError else { return stage + " failed. Try again." }
+        switch e {
+        case .Network: return stage + " failed during Mozilla network discovery. Retry Sync."
+        case .Authentication, .Forbidden: return stage + " authorization was refused. Sign in again."
+        case .SyncScopedKeyMissingInServerResponse: return "Mozilla did not return a Sync key."
+        case .WrongAuthFlow, .NoExistingAuthFlow, .OriginMismatch: return "This login expired or did not match. Start a fresh sign-in."
+        default: return stage + " failed inside Mozilla’s account service."
+        }
+    }
     static func initialize(_ account: FirefoxAccount) throws {
         _ = setup
         _ = try account.processEvent(event: .initialize(deviceConfig:
@@ -74,6 +85,9 @@ enum Account {
     static func clear(_ dir: URL) throws {
         let result = SecItemDelete(key as CFDictionary)
         guard result == errSecSuccess || result == errSecItemNotFound else { throw Problem("Keychain deletion failed.") }
+        try clearCache(dir)
+    }
+    static func clearCache(_ dir:URL) throws {
         let folder = dir.appendingPathComponent("Firefox")
         if FileManager.default.fileExists(atPath: folder.path) { try FileManager.default.removeItem(at: folder) }
     }
