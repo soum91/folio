@@ -48,6 +48,7 @@ struct Folio: App {
                         Link("Mozilla Application Services · MPL 2.0", destination: URL(string:"https://github.com/mozilla/application-services")!)
                     }
                 }.navigationTitle("Folio").tint(.teal).task { login.probe() }
+            }
             .sheet(isPresented:$login.presented) {
                 NavigationStack {
                     VStack(spacing:0) {
@@ -60,6 +61,9 @@ struct Folio: App {
                                 .id(flow.id)
                         } else {
                             ProgressView(login.message).padding()
+                            if !login.finishing {
+                                Button("Open Mozilla website now") { login.openWebsite() }
+                            }
                         }
                     }
                     .navigationTitle("accounts.firefox.com")
@@ -70,7 +74,6 @@ struct Folio: App {
                         }
                     }
                 }.interactiveDismissDisabled()
-            }
             }
         }
     }
@@ -137,6 +140,10 @@ final class Login: NSObject, ObservableObject {
         presented = false
         busy = false
         message = "Sync is disconnected. Mozilla website sessions are kept on this device."
+    }
+    func openWebsite() {
+        attempt = UUID()
+        fallback("Mozilla account page.")
     }
     func fallback(_ reason:String) {
         pending = nil
@@ -244,14 +251,27 @@ final class Login: NSObject, ObservableObject {
 #if targetEnvironment(simulator)
 extension Login {
     func probe() {
+        let initial = ProcessInfo.processInfo.arguments.contains("initial")
         let seed = ProcessInfo.processInfo.arguments.contains("seed")
-        let output = FileManager.default.urls(for:.documentDirectory,in:.userDomainMask)[0].appendingPathComponent(seed ? "seed" : "restore")
+        let output = FileManager.default.urls(for:.documentDirectory,in:.userDomainMask)[0].appendingPathComponent(initial ? "initial" : seed ? "seed" : "restore")
         func report(_ message:String) {
             try? (message+"\n").write(to:output,atomically:true,encoding:.utf8)
         }
         let store = WKWebsiteDataStore.default().httpCookieStore
         do {
             _ = Account.setup
+            if initial {
+                do {
+                    let account = FirefoxAccount(config:FxaConfig(server:.release,clientId:Account.info("FxAClient"),redirectUri:Account.redirect))
+                    try Account.initialize(account)
+                    _ = try account.processEvent(event:.beginOAuthFlow(service:"", scopes:["profile",Account.scope],entrypoint:"folio"))
+                    report("initial passed OAuth ready")
+                } catch {
+                    let reason = String(describing:error).prefix(250).split(separator:"?").first ?? "unknown"
+                    report("initial passed diagnostic " + String(reason))
+                }
+                return
+            }
             if seed {
                 let account = FirefoxAccount(config:FxaConfig(server:.release,clientId:Account.info("FxAClient"),redirectUri:Account.redirect))
                 try Account.initialize(account)
