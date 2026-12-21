@@ -257,27 +257,18 @@ extension Login {
         func report(_ message:String) {
             try? (message+"\n").write(to:output,atomically:true,encoding:.utf8)
         }
-        let view = WKWebView(frame:CGRect(x:0,y:0,width:300,height:400))
-        UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.keyWindow }.first?.addSubview(view)
-        let store = view.configuration.websiteDataStore.httpCookieStore
         do {
             _ = Account.setup
             if seed {
                 let account = FirefoxAccount(config:FxaConfig(server:.release,clientId:Account.info("FxAClient"),redirectUri:Account.redirect))
                 try Account.initialize(account)
                 try Account.save(account)
-                let fixture = HTTPCookie(properties:[.domain:"example.org", .path:"/", .name:"fixture", .value:"ok", .expires:Date().addingTimeInterval(3600)])!
-                store.setCookie(fixture) {
-                    view.loadHTMLString("<html>fixture</html>",baseURL:URL(string:"https://example.org/"))
-                    store.getAllCookies { list in
-                        report(list.contains(where:{$0.name=="fixture" && $0.expiresDate != nil}) ? "seed passed" : "cookie not stored")
-                    }
-                }
+                probeSite(true) { success in report(success ? "seed passed" : "cookie seed failed") }
             } else {
                 let restored = try Account.load()
                 guard restored.getState() == .disconnected else {report("unexpected keychain state");return}
-                store.getAllCookies { list in
-                    let result = list.contains(where:{$0.name=="fixture"}) ? "keychain and cookies passed" : "cookie not retained"
+                probeSite(false) { success in
+                    let result = success ? "keychain and cookies passed" : "cookie not retained"
                     self.start()
                     func inspect(_ remaining:Int) {
                         if let req=self.request {
@@ -290,6 +281,18 @@ extension Login {
                 }
             }
         } catch { report(Account.failure(error,at:"simulator")) }
+    }
+    func probeSite(_ seed:Bool, completion:@escaping (Bool)->Void) {
+        let view = WKWebView(frame:CGRect(x:0,y:0,width:300,height:400))
+        UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.keyWindow }.first?.addSubview(view)
+        let endpoint = seed ? "seed" : "check"
+        view.load(URLRequest(url:URL(string:"http://127.0.0.1:18641/"+endpoint)!))
+        func poll(_ n:Int) {
+            if view.title=="OK" { completion(true) }
+            else if n==0 || view.title=="Missing" { completion(false) }
+            else { DispatchQueue.main.asyncAfter(deadline:.now()+1){poll(n-1)} }
+        }
+        poll(20)
     }
 }
 #endif

@@ -19,12 +19,27 @@ jobs:
 
           echo "DEVICE=$device" >> "$GITHUB_ENV"
           bash build.sh
-          xcodebuild -scheme Folio -project Folio.xcodeproj -configuration Debug -destination "platform=iOS Simulator,id=$device" -derivedDataPath .sim ONLY_ACTIVE_ARCH=YES build > /tmp/build.log 2>&1 || { grep 'error:' /tmp/build.log | tail -20; tail -10 /tmp/build.log; exit 1; }
+          xcodebuild -scheme Folio -project Folio.xcodeproj -configuration Debug -destination "platform=iOS Simulator,id=$device" -derivedDataPath .sim ONLY_ACTIVE_ARCH=YES build > /tmp/build.log 2>&1 || { grep 'error:' /tmp/build.log | tail -20 || true; tail -10 /tmp/build.log; exit 1; }
           xcrun simctl boot "$device"
+          xcrun simctl bootstatus "$device" -b
           xcrun simctl install "$device" .sim/Build/Products/Debug-iphonesimulator/Folio.app
       - run: |
           set -eu
           root=$(xcrun simctl get_app_container "$DEVICE" app.folio.safari data)
+          python3 -u - <<'SERVER' &
+          import http.server
+          class H(http.server.BaseHTTPRequestHandler):
+              def do_GET(self):
+                  self.send_response(200)
+                  self.send_header("Content-Type","text/html")
+                  self.send_header("Cache-Control","no-store")
+                  seed=self.path=='/seed'
+                  if seed: self.send_header("Set-Cookie","FolioFixture=ok; Max-Age=3600; Path=/; HttpOnly; SameSite=Lax")
+                  self.end_headers()
+                  ok=seed or 'FolioFixture=ok' in self.headers.get('Cookie','')
+                  self.wfile.write(b'<title>OK</title>' if ok else b'<title>Missing</title>')
+          http.server.HTTPServer(('127.0.0.1',18641),H).serve_forever()
+          SERVER
           for mode in seed restore; do
             xcrun simctl launch "$DEVICE" app.folio.safari "$mode"
             for i in {1..90}; do
