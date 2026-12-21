@@ -28,7 +28,7 @@ jobs:
       BUILD: ${{ github.run_number }}
     steps:
       - uses: actions/checkout@v4
-      - run: python3 scripts/filters.py && node Tests/test.js && node Tests/popup.js && node Tests/papers.js && node Tests/channel.js && python3 Tests/feed.py
+      - run: python3 scripts/filters.py && node Tests/test.js && node Tests/popup.js && node Tests/papers.js && node Tests/channel.js && node Tests/startup.js && python3 Tests/feed.py
       - run: brew install xcodegen
       - run: bash build.sh ipa
       - name: Check app, extension and feed
